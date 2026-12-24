@@ -1,31 +1,14 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
+import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
 import { useTranslation } from 'react-i18next';
 import { crewMembers } from '../../../lib/crew';
 import { sitePath } from '../../../lib/site-path';
+import { getPublicReleaseAssets, getReleaseAssetPlatform, getReleaseAssetPriority } from '../../../lib/release-assets';
 
 const asset = (path) => sitePath(`/assets/images/${path}`);
-
-function getPlatform(name) {
-  const fileName = name.toLowerCase();
-  if (fileName.includes('windows') || fileName.includes('win32') || fileName.includes('win64')) return 'windows';
-  if (fileName.includes('macos') || fileName.includes('darwin') || fileName.includes('osx')) return 'macos';
-  if (fileName.includes('linux')) return 'linux';
-  if (fileName.endsWith('.exe') || fileName.endsWith('.msi')) return 'windows';
-  if (fileName.endsWith('.dmg') || fileName.endsWith('.pkg') || fileName.endsWith('.app.zip')) return 'macos';
-  if (fileName.endsWith('.deb') || fileName.endsWith('.rpm') || fileName.endsWith('.appimage')) return 'linux';
-  return 'other';
-}
-
-function getAssetPriority(name) {
-  const fileName = name.toLowerCase();
-  if (fileName.endsWith('-setup.exe')) return 0;
-  if (fileName.endsWith('.pkg') || fileName.endsWith('.deb')) return 1;
-  if (fileName.endsWith('.dmg') || fileName.endsWith('.appimage') || fileName.endsWith('.app.zip')) return 2;
-  if (fileName.endsWith('.zip')) return 3;
-  return 4;
-}
 
 function detectPlatform() {
   const value = [navigator.userAgentData?.platform, navigator.platform, navigator.userAgent].filter(Boolean).join(' ');
@@ -41,7 +24,17 @@ function Box({ title, children }) {
   return <section className="box"><div className="box__header">{t(`home.${title}`)}</div><div className="box__content">{children}</div></section>;
 }
 
-export default function HomeFeature({ assets = [] }) {
+function groupReleaseAssets(release) {
+  return getPublicReleaseAssets(release)
+    .sort((left, right) => getReleaseAssetPriority(left.name) - getReleaseAssetPriority(right.name))
+    .reduce((groups, releaseAsset) => {
+      const key = getReleaseAssetPlatform(releaseAsset.name);
+      (groups[key] ||= []).push(releaseAsset);
+      return groups;
+    }, {});
+}
+
+export default function HomeFeature({ stableRelease, previewRelease }) {
   const { t } = useTranslation();
   const [platform, setPlatform] = useState(null);
   const [crewPage, setCrewPage] = useState(0);
@@ -51,16 +44,10 @@ export default function HomeFeature({ assets = [] }) {
     setPlatform(detectPlatform());
   }, []);
 
-  const groupedAssets = useMemo(() => assets
-    .filter((releaseAsset) => !releaseAsset.name.toLowerCase().endsWith('resources.neu'))
-    .sort((left, right) => getAssetPriority(left.name) - getAssetPriority(right.name))
-    .reduce((groups, releaseAsset) => {
-      const key = getPlatform(releaseAsset.name);
-      (groups[key] ||= []).push(releaseAsset);
-      return groups;
-    }, {}), [assets]);
-
-  const primaryAsset = platform && platform !== 'other' ? groupedAssets[platform]?.[0] : null;
+  const stableAssets = useMemo(() => groupReleaseAssets(stableRelease), [stableRelease]);
+  const previewAssets = useMemo(() => groupReleaseAssets(previewRelease), [previewRelease]);
+  const primaryAsset = platform && platform !== 'other' ? stableAssets[platform]?.[0] : null;
+  const previewAsset = platform && platform !== 'other' ? previewAssets[platform]?.[0] : null;
   const platformName = platform === 'macos' ? 'macOS' : platform === 'linux' ? 'Linux' : 'Windows';
   const features = [
     ['browseTitle', 'browseDesc', 'home.webp'],
@@ -87,6 +74,7 @@ export default function HomeFeature({ assets = [] }) {
           <div className="box__content--center">
             <img src={asset('icon.webp')} alt="Weekbox Icon" width="100" draggable="false" />
             <p>{t('home.description')}</p>
+            <p className="release-channel-note">{stableRelease ? t('home.stableRecommendation', { version: stableRelease.tag_name }) : t('home.stableUnavailable')}</p>
             {primaryAsset ? (
               <a href={primaryAsset.browser_download_url} className="btn">{t('home.downloadFor')} {platformName}</a>
             ) : (
@@ -94,6 +82,22 @@ export default function HomeFeature({ assets = [] }) {
             )}
           </div>
         </Box>
+
+        {previewRelease && <Box title="v3Preview">
+          <div className="release-preview">
+            <p className="release-preview__warning" role="note">{t('home.v3PreviewWarning')}</p>
+            <p className="release-preview__migration">{t('home.v3PreviewMigration')}</p>
+            {previewAsset ? (
+              <a href={previewAsset.browser_download_url} className="btn">{t('home.v3PreviewDownload', { platform: platformName })}</a>
+            ) : (
+              <a href={previewRelease.html_url} target="_blank" rel="noreferrer" className="btn">{t('home.viewPreviewRelease')}</a>
+            )}
+            <details className="release-notes">
+              <summary>{t('home.previewReleaseNotes')} · {previewRelease.tag_name}</summary>
+              <ReactMarkdown remarkPlugins={[remarkGfm]}>{previewRelease.body || t('downloads.noReleaseNotes')}</ReactMarkdown>
+            </details>
+          </div>
+        </Box>}
 
         <Box title="supportedEngines">
           <div className="engines-list">

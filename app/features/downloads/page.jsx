@@ -1,11 +1,11 @@
 import DownloadsFeature from './DownloadsFeature';
-import { getLatestRelease } from '../../../lib/weekbox-release';
+import { getReleaseChannels } from '../../../lib/weekbox-release';
 
 export const metadata = {
   title: 'Downloads | Weekbox',
-  description: 'Download WeekBox for Windows, macOS, or Linux.',
+  description: 'Download the recommended WeekBox V2 stable release or preview V3.',
 };
 
 export default async function DownloadsPage() {
-  return <DownloadsFeature release={await getLatestRelease()} />;
+  return <DownloadsFeature {...(await getReleaseChannels())} />;
 }

@@ -1,8 +1,7 @@
 import HomeFeature from './features/home/HomeFeature';
-import { getLatestRelease } from '../lib/weekbox-release';
+import { getReleaseChannels } from '../lib/weekbox-release';
 
 export default async function Home() {
-  const release = await getLatestRelease();
-  const assets = release?.assets ?? [];
-  return <HomeFeature assets={assets} />;
+  const releases = await getReleaseChannels();
+  return <HomeFeature {...releases} />;
 }

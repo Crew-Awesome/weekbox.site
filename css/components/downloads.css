@@ -13,3 +13,17 @@
 .download-card__meta { color: #b9e7ff; font-size: 10px; }
 .download-empty { grid-column: 1 / -1; margin: 0; padding: 12px; color: #a9a9a9; border: 1px dashed #555; }
 .release-empty { max-width: 62ch; padding: 16px 0 6px; }
+.release-channel-note { margin: 12px 0; color: var(--wb-on-surface-variant); font-size: 12px; font-weight: 700; }
+.release-preview { display: grid; gap: 10px; text-align: left; }
+.release-preview__warning { margin: 0; padding: 10px 12px; color: #fff0cf; font-size: 12px; line-height: 1.5; background: #503718; border: 1px solid #a9792e; border-radius: 8px; }
+.release-preview__migration { margin: 0; color: var(--wb-on-surface-variant); font-size: 12px; line-height: 1.55; }
+.release-panel--preview { border-color: #a9792e; }
+.release-panel h2 { margin: 0 0 8px; color: var(--wb-on-surface); font-size: 18px; }
+.release-notes { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--wb-outline-variant); color: var(--wb-on-surface-variant); font-size: 12px; line-height: 1.6; }
+.release-notes summary { color: var(--wb-on-surface); font-weight: 700; cursor: pointer; }
+.release-notes { max-height: 360px; overflow: auto; }
+.release-notes h1, .release-notes h2, .release-notes h3 { margin: 12px 0 6px; color: var(--wb-on-surface); font-size: 14px; }
+.release-notes p { margin: 8px 0; }
+.release-notes ul, .release-notes ol { padding-left: 20px; }
+.release-notes a { color: var(--wb-primary); }
+.release-notes pre { overflow: auto; padding: 10px; background: var(--wb-surface-container-high); }

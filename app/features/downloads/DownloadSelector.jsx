@@ -1,33 +1,9 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
+import { getReleaseAssetPlatform, getReleaseAssetPriority } from '../../../lib/release-assets';
 
-const platforms = [
-  ['windows', 'Windows'],
-  ['macos', 'macOS'],
-  ['linux', 'Linux'],
-  ['other', 'Other files'],
-];
-
-function getPlatform(name) {
-  const fileName = name.toLowerCase();
-  if (fileName.includes('windows') || fileName.includes('win32') || fileName.includes('win64')) return 'windows';
-  if (fileName.includes('macos') || fileName.includes('darwin') || fileName.includes('osx')) return 'macos';
-  if (fileName.includes('linux')) return 'linux';
-  if (fileName.endsWith('.exe') || fileName.endsWith('.msi')) return 'windows';
-  if (fileName.endsWith('.dmg') || fileName.endsWith('.pkg') || fileName.endsWith('.app.zip')) return 'macos';
-  if (fileName.endsWith('.deb') || fileName.endsWith('.rpm') || fileName.endsWith('.appimage')) return 'linux';
-  return 'other';
-}
-
-function getAssetPriority(name) {
-  const fileName = name.toLowerCase();
-  if (fileName.endsWith('-setup.exe')) return 0;
-  if (fileName.endsWith('.pkg') || fileName.endsWith('.deb')) return 1;
-  if (fileName.endsWith('.dmg') || fileName.endsWith('.appimage') || fileName.endsWith('.app.zip')) return 2;
-  if (fileName.endsWith('.zip')) return 3;
-  return 4;
-}
+const platforms = [['windows', 'Windows'], ['macos', 'macOS'], ['linux', 'Linux'], ['other', 'Other files']];
 
 function formatFileSize(bytes) {
   if (!bytes) return 'Size unavailable';
@@ -47,9 +23,9 @@ function detectPlatform() {
 
 export default function DownloadSelector({ assets }) {
   const groupedAssets = useMemo(() => [...assets]
-    .sort((left, right) => getAssetPriority(left.name) - getAssetPriority(right.name))
+    .sort((left, right) => getReleaseAssetPriority(left.name) - getReleaseAssetPriority(right.name))
     .reduce((groups, asset) => {
-      const platform = getPlatform(asset.name);
+      const platform = getReleaseAssetPlatform(asset.name);
       (groups[platform] ||= []).push(asset);
       return groups;
     }, {}), [assets]);
