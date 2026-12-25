@@ -12,7 +12,7 @@ const asset = (path) => sitePath(`/assets/images/${path}`);
 
 function detectPlatform() {
   const value = [navigator.userAgentData?.platform, navigator.platform, navigator.userAgent].filter(Boolean).join(' ');
-  if (/android|iphone|ipad|ipod/i.test(value)) return 'other';
+  if (/android|iphone|ipad|ipod/i.test(value)) return 'android';
   if (/windows|win32|win64/i.test(value)) return 'windows';
   if (/macos|mac os|darwin|osx/i.test(value)) return 'macos';
   if (/linux/i.test(value)) return 'linux';
@@ -75,6 +75,7 @@ export default function HomeFeature({ stableRelease, previewRelease }) {
             <img src={asset('icon.webp')} alt="Weekbox Icon" width="100" draggable="false" />
             <p>{t('home.description')}</p>
             <p className="release-channel-note">{stableRelease ? t('home.stableRecommendation', { version: stableRelease.tag_name }) : t('home.stableUnavailable')}</p>
+            {platform === 'android' && <p className="release-preview__migration">{t('home.desktopOnly')}</p>}
             {primaryAsset ? (
               <a href={primaryAsset.browser_download_url} className="btn">{t('home.downloadFor')} {platformName}</a>
             ) : (

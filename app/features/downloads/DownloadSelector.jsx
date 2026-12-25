@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { getReleaseAssetPlatform, getReleaseAssetPriority } from '../../../lib/release-assets';
 
 const platforms = [['windows', 'Windows'], ['macos', 'macOS'], ['linux', 'Linux'], ['other', 'Other files']];
@@ -14,7 +15,7 @@ function formatFileSize(bytes) {
 
 function detectPlatform() {
   const value = [navigator.userAgentData?.platform, navigator.platform, navigator.userAgent].filter(Boolean).join(' ');
-  if (/android|iphone|ipad|ipod/i.test(value)) return 'other';
+  if (/android|iphone|ipad|ipod/i.test(value)) return 'android';
   if (/windows|win32|win64/i.test(value)) return 'windows';
   if (/macos|mac os|darwin|osx/i.test(value)) return 'macos';
   if (/linux/i.test(value)) return 'linux';
@@ -22,6 +23,7 @@ function detectPlatform() {
 }
 
 export default function DownloadSelector({ assets }) {
+  const { t } = useTranslation();
   const groupedAssets = useMemo(() => [...assets]
     .sort((left, right) => getReleaseAssetPriority(left.name) - getReleaseAssetPriority(right.name))
     .reduce((groups, asset) => {
@@ -34,8 +36,11 @@ export default function DownloadSelector({ assets }) {
   useEffect(() => {
     const detected = detectPlatform();
     if (groupedAssets[detected]?.length) setSelectedPlatform(detected);
+    else if (detected === 'android') setSelectedPlatform('android');
     else if (detected === 'other') setSelectedPlatform('other');
   }, [groupedAssets]);
+
+  if (selectedPlatform === 'android') return <p className="download-empty">{t('downloads.desktopOnly')}</p>;
 
   return <section className="platform-downloads" aria-label="Download files by platform">
     <div className="platform-picker" role="tablist" aria-label="Choose your platform">
